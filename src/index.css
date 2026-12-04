@@ -1,0 +1,151 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────
+   MemoryNest Design Tokens — 60 / 30 / 10 rule
+   60%  #FBF9F2  warm cream  → backgrounds, page surfaces
+   30%  #FDEBF3  soft blush  → cards, nav, secondary surfaces
+   10%  #F95C4B  coral red   → CTAs, active states, accents
+─────────────────────────────────────────────── */
+
+:root {
+  /* Palette */
+  --mn-bg:        #FBF9F2;
+  --mn-surface:   #FDEBF3;
+  --mn-accent:    #F95C4B;
+  --mn-accent-hover: #e04438;
+
+  /* Derived */
+  --mn-bg-alt:    #F5F0E8;          /* slightly deeper cream for inset areas    */
+  --mn-surface-alt: #FAD9EA;        /* deeper blush for hover states on surface  */
+  --mn-border:    #EDCFD8;          /* blush-tinted border                       */
+  --mn-border-cream: #E8E3D6;       /* cream-tinted border                       */
+
+  /* Text */
+  --mn-text:      #2A1A1A;          /* near-black warm                           */
+  --mn-text-muted:#7A5A5A;          /* muted warm brown                          */
+  --mn-text-on-accent: #FFFFFF;     /* text on coral buttons                     */
+
+  /* Status / semantic */
+  --mn-success:   #2F8A5A;
+  --mn-success-bg:#D4F0E2;
+  --mn-warning:   #C97B2A;
+  --mn-warning-bg:#FDF3DC;
+  --mn-error:     #C73030;
+  --mn-error-bg:  #FDDEDE;
+  --mn-info:      #2A6FAB;
+  --mn-info-bg:   #D8ECFB;
+
+  /* Mood colours */
+  --mn-mood-happy:   #F9B84B;
+  --mn-mood-calm:    #81C7B7;
+  --mn-mood-sad:     #7BA3D1;
+  --mn-mood-confused:#C98FD9;
+  --mn-mood-anxious: #F97C5A;
+
+  /* Spacing scale */
+  --mn-radius-sm:  8px;
+  --mn-radius:     12px;
+  --mn-radius-lg:  20px;
+  --mn-radius-xl:  28px;
+  --mn-radius-full:9999px;
+
+  /* Shadows */
+  --mn-shadow-sm:  0 1px 4px rgba(42, 26, 26, 0.08);
+  --mn-shadow:     0 4px 16px rgba(42, 26, 26, 0.10);
+  --mn-shadow-lg:  0 8px 32px rgba(42, 26, 26, 0.14);
+
+  /* Typography */
+  --mn-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --mn-font-display: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Nav dimensions */
+  --mn-sidebar-w: 240px;
+  --mn-bottomnav-h: 68px;
+}
+
+/* ── Dark theme ──────────────────────────────── */
+[data-theme="dark"] {
+  --mn-bg:        #1E1414;
+  --mn-surface:   #2D1E24;
+  --mn-accent:    #F95C4B;
+  --mn-accent-hover: #FF7060;
+
+  --mn-bg-alt:    #261A1A;
+  --mn-surface-alt:#3A2630;
+  --mn-border:    #4A2D35;
+  --mn-border-cream:#3A3028;
+
+  --mn-text:      #F5EDE8;
+  --mn-text-muted:#B8907A;
+  --mn-text-on-accent: #FFFFFF;
+
+  --mn-success:   #4FC98A;
+  --mn-success-bg:#1A3D2A;
+  --mn-warning:   #EFAA5A;
+  --mn-warning-bg:#3D2A10;
+  --mn-error:     #EF7070;
+  --mn-error-bg:  #3D1A1A;
+  --mn-info:      #6ABAEF;
+  --mn-info-bg:   #1A2D3D;
+
+  --mn-shadow-sm:  0 1px 4px rgba(0, 0, 0, 0.3);
+  --mn-shadow:     0 4px 16px rgba(0, 0, 0, 0.4);
+  --mn-shadow-lg:  0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Base reset ──────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--mn-font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: var(--mn-text);
+  background-color: var(--mn-bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--mn-bg);
+  color: var(--mn-text);
+}
+
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Focus ring (accessibility) ──────────────── */
+:focus-visible {
+  outline: 2px solid var(--mn-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── Scrollbar ───────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--mn-bg-alt); }
+::-webkit-scrollbar-thumb { background: var(--mn-border); border-radius: var(--mn-radius-full); }
+::-webkit-scrollbar-thumb:hover { background: var(--mn-text-muted); }
+
+/* ── Typography helpers ──────────────────────── */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--mn-font-display);
+  color: var(--mn-text);
+  line-height: 1.2;
+  margin: 0;
+}
+
+p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; }
+button { cursor: pointer; font-family: inherit; }
+input, textarea, select { font-family: inherit; }

@@ -1,0 +1,211 @@
+{
+  "app": {
+    "name": "मेमोरीनेस्ट",
+    "tagline": "आपकी यादें, हमेशा पास"
+  },
+  "nav": {
+    "home": "होम",
+    "games": "खेल",
+    "routine": "दिनचर्या",
+    "library": "यादों का पुस्तकालय",
+    "tree": "यादों का पेड़",
+    "companion": "साथी",
+    "care": "देखभाल और सुरक्षा",
+    "dashboard": "डैशबोर्ड",
+    "profile": "मरीज़ की प्रोफ़ाइल",
+    "family": "परिवार के सदस्य",
+    "analytics": "विश्लेषण",
+    "notes": "देखभालकर्ता नोट्स",
+    "settings": "सेटिंग्स",
+    "logout": "लॉग आउट",
+    "switchView": "व्यू बदलें",
+    "caregiverView": "देखभालकर्ता व्यू",
+    "patients": "मरीज़",
+    "viewingAs": "इस रूप में देख रहे हैं",
+    "backToCaregiverView": "देखभालकर्ता व्यू पर वापस जाएं",
+    "caregiverLabel": "देखभालकर्ता"
+  },
+  "auth": {
+    "login": "लॉगिन",
+    "register": "खाता बनाएं",
+    "email": "ईमेल पता",
+    "password": "पासवर्ड",
+    "fullName": "पूरा नाम",
+    "loginCta": "साइन इन करें",
+    "registerCta": "खाता बनाएं",
+    "switchToRegister": "MemoryNest में नए हैं?",
+    "switchToLogin": "खाता है? साइन इन करें",
+    "loggingIn": "साइन इन हो रहा है…",
+    "registering": "खाता बन रहा है…",
+    "caregiverSignIn": "देखभालकर्ता साइन इन",
+    "createCaregiverAccount": "देखभालकर्ता खाता बनाएं",
+    "caregiverAccountHint": "देखभालकर्ता मरीज़ की प्रोफ़ाइल और देखभाल उपकरण प्रबंधित करते हैं।",
+    "notConfiguredTitle": "Supabase कॉन्फ़िगर नहीं किया गया",
+    "notConfiguredBody": "प्रमाणीकरण सक्षम करने के लिए .env.local में VITE_SUPABASE_URL और VITE_SUPABASE_ANON_KEY जोड़ें।"
+  },
+  "home": {
+    "greeting": "नमस्ते, {name}!",
+    "today": "आज {date} है",
+    "moodPrompt": "आज आप कैसा महसूस कर रहे हैं?",
+    "moodSaved": "साझा करने के लिए धन्यवाद 💛",
+    "upcomingActivities": "आज की गतिविधियाँ",
+    "noActivities": "आज कोई गतिविधियाँ निर्धारित नहीं हैं",
+    "quickLinks": "त्वरित लिंक"
+  },
+  "moods": {
+    "happy": "खुश",
+    "calm": "शांत",
+    "sad": "उदास",
+    "confused": "भ्रमित",
+    "anxious": "चिंतित"
+  },
+  "games": {
+    "title": "याद के खेल",
+    "subtitle": "आपके मन को सक्रिय रखने वाले मज़ेदार खेल",
+    "play": "खेलें",
+    "difficulty": "कठिनाई",
+    "easy": "आसान",
+    "medium": "मध्यम",
+    "hard": "कठिन",
+    "correct": "शाबाश!",
+    "incorrect": "बिल्कुल सही नहीं — कोई बात नहीं!",
+    "sessionComplete": "बहुत अच्छा किया!",
+    "accuracy": "सटीकता",
+    "moves": "चालें",
+    "pairs": "जोड़े मिले",
+    "familyMatch": {
+      "title": "परिवार पहचान",
+      "description": "फ़ोटो देखकर परिवार के सदस्यों को पहचानें",
+      "question": "यह व्यक्ति कौन है?",
+      "needMore": "यह खेल खेलने के लिए कम से कम 3 परिवार के सदस्य जोड़ें"
+    },
+    "memoryPairs": {
+      "title": "याद के जोड़े",
+      "description": "कार्डों के जोड़े खोजें",
+      "flipping": "जोड़ा खोजें!"
+    },
+    "sequence": {
+      "title": "क्रम याद रखें",
+      "description": "क्रम देखें, फिर दोहराएं",
+      "watch": "ध्यान से देखें…",
+      "yourTurn": "अब आपकी बारी!"
+    },
+    "placesObjects": {
+      "title": "जगह और वस्तुएं",
+      "description": "रोज़मर्रा की जगहों और वस्तुओं को नाम दें",
+      "question": "यह क्या है?"
+    },
+    "memoryJourney": {
+      "title": "यादों की यात्रा",
+      "description": "अपनी जीवन की कहानी खोजें",
+      "remember": "मुझे याद है",
+      "tellMore": "और बताएं",
+      "unsure": "मुझे पता नहीं",
+      "stages": {
+        "childhood": "बचपन",
+        "school": "स्कूल के दिन",
+        "family": "पारिवारिक जीवन",
+        "work": "काम और उपलब्धियाँ",
+        "hobbies": "शौक और पसंदीदा पल"
+      }
+    }
+  },
+  "routine": {
+    "title": "दिनचर्या",
+    "addActivity": "गतिविधि जोड़ें",
+    "editActivity": "गतिविधि संपादित करें",
+    "deleteActivity": "हटाएं",
+    "markDone": "पूरा हुआ चिह्नित करें",
+    "done": "पूरा ✓",
+    "time": "समय",
+    "activityName": "गतिविधि",
+    "noRoutine": "अभी तक कोई दिनचर्या नहीं बनाई",
+    "history": "गतिविधि इतिहास"
+  },
+  "library": {
+    "title": "यादों का पुस्तकालय",
+    "addMemory": "याद जोड़ें",
+    "editMemory": "याद संपादित करें",
+    "deleteMemory": "याद हटाएं",
+    "search": "यादें खोजें…",
+    "category": "श्रेणी",
+    "people": "इस याद में लोग",
+    "year": "साल",
+    "description": "विवरण",
+    "photo": "फ़ोटो",
+    "uploadPhoto": "फ़ोटो अपलोड करें",
+    "noMemories": "अभी तक कोई याद नहीं जोड़ी",
+    "categories": {
+      "family": "परिवार",
+      "childhood": "बचपन",
+      "school": "स्कूल",
+      "work": "काम",
+      "festivals": "त्योहार",
+      "hobbies": "शौक",
+      "places": "जगहें",
+      "other": "अन्य"
+    }
+  },
+  "family": {
+    "title": "परिवार के सदस्य",
+    "addMember": "परिवार का सदस्य जोड़ें",
+    "editMember": "संपादित करें",
+    "deleteMember": "हटाएं",
+    "name": "नाम",
+    "relationship": "रिश्ता",
+    "photo": "फ़ोटो",
+    "uploadPhoto": "फ़ोटो अपलोड करें",
+    "noMembers": "अभी तक कोई परिवार का सदस्य नहीं जोड़ा"
+  },
+  "tree": {
+    "title": "यादों का पेड़",
+    "subtitle": "हर बार जब आप यादों से जुड़ते हैं तो आपका पेड़ बढ़ता है",
+    "roots": "जड़ें — यादों की यात्रा के सत्र",
+    "branches": "शाखाएं — परिवार पहचान के सत्र",
+    "leaves": "पत्तियां — पूरी की गई गतिविधियाँ",
+    "flowers": "फूल — गतिविधि मील के पत्थर",
+    "fruits": "फल — पूरे किए गए याद के खेल"
+  },
+  "companion": {
+    "title": "साथी",
+    "subtitle": "मैं आपसे बात करने के लिए यहाँ हूँ",
+    "placeholder": "संदेश टाइप करें…",
+    "send": "भेजें",
+    "disclaimer": "मैं एक मित्रवत साथी हूँ, चिकित्सा पेशेवर नहीं।"
+  },
+  "onboarding": {
+    "title": "MemoryNest में आपका स्वागत है!",
+    "subtitle": "आइए अपना पहला मरीज़ प्रोफ़ाइल बनाएं। बाद में और विवरण जोड़ सकते हैं।",
+    "step1Label": "मरीज़ प्रोफ़ाइल बनाएं",
+    "patientName": "मरीज़ का नाम",
+    "patientNameHint": "पहला नाम या जिस नाम से उन्हें बुलाया जाना पसंद है",
+    "patientAge": "मरीज़ की उम्र",
+    "createCta": "प्रोफ़ाइल बनाएं और आगे बढ़ें",
+    "moreDetailsLater": "डैशबोर्ड से फ़ोटो, दिनचर्या और अन्य जानकारी जोड़ सकते हैं।"
+  },
+  "care": {
+    "title": "देखभाल और सुरक्षा",
+    "primaryCarer": "आपका देखभालकर्ता",
+    "emergency": "आपातकालीन संपर्क",
+    "call": "कॉल करें",
+    "instructions": "महत्वपूर्ण निर्देश",
+    "noContacts": "अभी तक कोई संपर्क नहीं बनाया गया",
+    "guidance": "यदि आप अस्वस्थ महसूस करें, तो तुरंत अपने देखभालकर्ता या आपातकालीन संपर्क को कॉल करें।"
+  },
+  "common": {
+    "save": "सहेजें",
+    "cancel": "रद्द करें",
+    "delete": "हटाएं",
+    "edit": "संपादित करें",
+    "add": "जोड़ें",
+    "close": "बंद करें",
+    "back": "वापस",
+    "next": "अगला",
+    "confirm": "पुष्टि करें",
+    "loading": "लोड हो रहा है…",
+    "error": "कुछ गलत हुआ। कृपया पुनः प्रयास करें।",
+    "empty": "अभी यहाँ कुछ नहीं",
+    "required": "यह फ़ील्ड आवश्यक है",
+    "optional": "वैकल्पिक"
+  }
+}

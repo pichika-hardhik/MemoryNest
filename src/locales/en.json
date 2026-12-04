@@ -1,0 +1,264 @@
+{
+  "app": {
+    "name": "MemoryNest",
+    "tagline": "Your memories, always close"
+  },
+  "nav": {
+    "home": "Home",
+    "games": "Games",
+    "routine": "Routine",
+    "library": "Memory Library",
+    "tree": "Memory Tree",
+    "companion": "Companion",
+    "care": "Care & Safety",
+    "dashboard": "Dashboard",
+    "profile": "Patient Profile",
+    "family": "Family Members",
+    "analytics": "Analytics",
+    "notes": "Caregiver Notes",
+    "settings": "Settings",
+    "logout": "Log Out",
+    "switchView": "Switch view",
+    "caregiverView": "Caregiver view",
+    "patients": "Patients",
+    "viewingAs": "Viewing as",
+    "backToCaregiverView": "Back to caregiver view",
+    "caregiverLabel": "Caregiver"
+  },
+  "auth": {
+    "login": "Log In",
+    "register": "Create Account",
+    "email": "Email address",
+    "password": "Password",
+    "fullName": "Full name",
+    "loginCta": "Sign in",
+    "registerCta": "Create account",
+    "switchToRegister": "New to MemoryNest?",
+    "switchToLogin": "Already have an account? Sign in",
+    "loggingIn": "Signing in…",
+    "registering": "Creating account…",
+    "caregiverSignIn": "Caregiver sign in",
+    "createCaregiverAccount": "Create a caregiver account",
+    "caregiverAccountHint": "Caregivers manage patient profiles and care tools.",
+    "notConfiguredTitle": "Supabase not configured",
+    "notConfiguredBody": "Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local to enable authentication."
+  },
+  "home": {
+    "greeting": "Hello, {name}!",
+    "today": "Today is {date}",
+    "moodPrompt": "How are you feeling today?",
+    "moodSaved": "Thank you for sharing 💛",
+    "upcomingActivities": "Today's activities",
+    "noActivities": "No activities scheduled for today",
+    "quickLinks": "Quick links"
+  },
+  "moods": {
+    "happy": "Happy",
+    "calm": "Calm",
+    "sad": "Sad",
+    "confused": "Confused",
+    "anxious": "Anxious"
+  },
+  "games": {
+    "title": "Memory Games",
+    "subtitle": "Fun activities to keep your mind active",
+    "play": "Play",
+    "difficulty": "Difficulty",
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "correct": "Well done!",
+    "incorrect": "Not quite — that's okay!",
+    "sessionComplete": "Great job!",
+    "accuracy": "Accuracy",
+    "moves": "Moves",
+    "pairs": "Pairs found",
+    "familyMatch": {
+      "title": "Family Match",
+      "description": "Recognise your family members from their photos",
+      "question": "Who is this person?",
+      "needMore": "Add at least 3 family members to play this game"
+    },
+    "memoryPairs": {
+      "title": "Memory Pairs",
+      "description": "Find matching pairs of cards",
+      "flipping": "Find the pair!"
+    },
+    "sequence": {
+      "title": "Remember the Sequence",
+      "description": "Watch the sequence, then repeat it",
+      "watch": "Watch carefully…",
+      "yourTurn": "Now your turn!"
+    },
+    "placesObjects": {
+      "title": "Places & Objects",
+      "description": "Name everyday places and objects",
+      "question": "What is this?"
+    },
+    "memoryJourney": {
+      "title": "Memory Journey",
+      "description": "Explore the story of your life",
+      "remember": "I remember this",
+      "tellMore": "Tell me more",
+      "unsure": "I'm not sure",
+      "stages": {
+        "childhood": "Childhood",
+        "school": "School Days",
+        "family": "Family Life",
+        "work": "Work & Achievements",
+        "hobbies": "Hobbies & Favourite Moments"
+      }
+    }
+  },
+  "routine": {
+    "title": "Daily Routine",
+    "addActivity": "Add activity",
+    "editActivity": "Edit activity",
+    "deleteActivity": "Delete",
+    "markDone": "Mark as done",
+    "done": "Done ✓",
+    "time": "Time",
+    "activityName": "Activity",
+    "noRoutine": "No routine set up yet",
+    "history": "Activity history"
+  },
+  "library": {
+    "title": "Memory Library",
+    "addMemory": "Add memory",
+    "editMemory": "Edit memory",
+    "deleteMemory": "Delete memory",
+    "search": "Search memories…",
+    "category": "Category",
+    "people": "People in this memory",
+    "year": "Year",
+    "description": "Description",
+    "photo": "Photo",
+    "uploadPhoto": "Upload photo",
+    "noMemories": "No memories added yet",
+    "categories": {
+      "family": "Family",
+      "childhood": "Childhood",
+      "school": "School",
+      "work": "Work",
+      "festivals": "Festivals",
+      "hobbies": "Hobbies",
+      "places": "Places",
+      "other": "Other"
+    }
+  },
+  "family": {
+    "title": "Family Members",
+    "addMember": "Add family member",
+    "editMember": "Edit",
+    "deleteMember": "Remove",
+    "name": "Name",
+    "relationship": "Relationship",
+    "photo": "Photo",
+    "uploadPhoto": "Upload photo",
+    "noMembers": "No family members added yet"
+  },
+  "tree": {
+    "title": "Memory Tree",
+    "subtitle": "Your tree grows every time you engage with memories",
+    "roots": "Roots — Memory Journey sessions",
+    "branches": "Branches — Family Match sessions",
+    "leaves": "Leaves — Completed activities",
+    "flowers": "Flowers — Activity milestones",
+    "fruits": "Fruits — Memory games completed"
+  },
+  "companion": {
+    "title": "Companion",
+    "subtitle": "I'm here to chat with you",
+    "placeholder": "Type a message…",
+    "send": "Send",
+    "disclaimer": "I am a friendly companion, not a medical professional."
+  },
+  "care": {
+    "title": "Care & Safety",
+    "primaryCarer": "Your caregiver",
+    "emergency": "Emergency contact",
+    "call": "Call",
+    "instructions": "Important instructions",
+    "noContacts": "No contacts configured yet. Ask your caregiver to set these up.",
+    "guidance": "If you feel unwell, call your caregiver or emergency contact immediately."
+  },
+  "onboarding": {
+    "title": "Welcome to MemoryNest!",
+    "subtitle": "Let's set up your first patient profile. You can add more details later.",
+    "step1Label": "Create a patient profile",
+    "patientName": "Patient's name",
+    "patientNameHint": "First name or the name they prefer to be called",
+    "patientAge": "Patient's age",
+    "createCta": "Create profile and continue",
+    "moreDetailsLater": "You can add photos, routines, and more from the dashboard."
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "patientAge": "{age} years old",
+    "latestMood": "Latest mood",
+    "activitiesCompleted": "Activities completed",
+    "gameAccuracy": "Game accuracy",
+    "routineProgress": "Today's routine",
+    "recentActivity": "Recent activity",
+    "noActivity": "No activity recorded yet",
+    "yourPatients": "Your patients",
+    "noPatients": "No patients yet",
+    "noPatientsHint": "Create your first patient profile to get started.",
+    "addPatient": "Add patient",
+    "openPatientView": "View as patient",
+    "selectPatientPrompt": "Select a patient to view their dashboard."
+  },
+  "analytics": {
+    "title": "Analytics",
+    "note": "These are engagement indicators, not medical assessments.",
+    "activityHistory": "Activity history",
+    "weeklyComparison": "Weekly comparison",
+    "gamePerformance": "Game performance",
+    "recentAccuracy": "Recent accuracy",
+    "moodHistory": "Mood history",
+    "recommendation": "Suggested difficulty"
+  },
+  "notes": {
+    "title": "Caregiver Notes",
+    "addNote": "Add observation",
+    "category": "Category",
+    "observation": "Observation",
+    "noNotes": "No notes yet",
+    "categories": {
+      "engagement": "Engagement",
+      "response_to_activities": "Response to activities",
+      "mood_changes": "Mood changes",
+      "family_interactions": "Family interactions",
+      "activities_enjoyed": "Activities enjoyed"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "invitePatient": "Invite patient",
+    "generateCode": "Generate invitation code",
+    "codeCopied": "Code copied!",
+    "careContacts": "Care contacts",
+    "saveChanges": "Save changes",
+    "saved": "Saved!"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "confirm": "Confirm",
+    "loading": "Loading…",
+    "error": "Something went wrong. Please try again.",
+    "empty": "Nothing here yet",
+    "required": "This field is required",
+    "optional": "optional"
+  }
+}
