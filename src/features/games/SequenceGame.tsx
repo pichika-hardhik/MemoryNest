@@ -114,7 +114,7 @@ export default function SequenceGame() {
             </div>
           )}
           {phase === 'result' && (
-            <p className={`text-center font-semibold ${result ? 'text-green-600' : 'text-red-500'}`}>
+            <p className={`text-center text-lg font-semibold ${result ? 'text-[var(--mn-success)]' : 'text-[var(--mn-error)]'}`}>
               {result ? t('games.correct') : t('games.incorrect')}
             </p>
           )}

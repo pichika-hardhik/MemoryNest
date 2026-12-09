@@ -34,7 +34,6 @@ export function ViewSwitcher({ currentView, collapsed = false }: ViewSwitcherPro
   }, [])
 
   function goToCaregiver() {
-    selectPatient(null)
     navigate('/caregiver/dashboard')
     setOpen(false)
   }

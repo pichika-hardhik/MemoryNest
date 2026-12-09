@@ -69,7 +69,8 @@ export default function MemoryTree() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!patientId) return
+    if (!patientId) { setLoading(false); return }
+    setLoading(true)
     Promise.all([
       supabase.from('game_sessions').select('game_type').eq('patient_id', patientId),
       supabase.from('routine_completions').select('id', { count: 'exact' }).eq('patient_id', patientId),
@@ -100,12 +101,12 @@ export default function MemoryTree() {
     <PageContainer>
       <PageHeader title={t('tree.title')} subtitle={t('tree.subtitle')} />
       <TreeSVG stats={stats} />
-      <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-4">
         {indicators.map(({ key, icon, value }) => (
-          <Card key={key} className="text-center py-3">
-            <div className="text-2xl mb-1">{icon}</div>
-            <div className="text-xl font-bold text-[var(--mn-accent)]">{value}</div>
-            <div className="text-xs text-[var(--mn-text-muted)] mt-0.5">{t(`tree.${key}`)}</div>
+          <Card key={key} className="text-center py-4">
+            <div className="text-3xl mb-1">{icon}</div>
+            <div className="text-2xl font-bold text-[var(--mn-accent)]">{value}</div>
+            <div className="text-sm font-medium text-[var(--mn-text-muted)] mt-1">{t(`tree.${key}`)}</div>
           </Card>
         ))}
       </div>

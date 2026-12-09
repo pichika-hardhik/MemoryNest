@@ -19,10 +19,8 @@ const ThemeContext = createContext<ThemeContextValue | null>(null)
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeSt] = useState<Theme>(() => {
     const stored = localStorage.getItem('mn-theme') as Theme | null
-    if (stored) return stored
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'dark'
-      : 'light'
+    if (stored === 'light' || stored === 'dark') return stored
+    return 'light'
   })
 
   useEffect(() => {

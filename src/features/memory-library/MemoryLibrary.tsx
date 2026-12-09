@@ -18,11 +18,12 @@ import type { Memory, MemoryCategory } from '@/types'
 const CATEGORIES: MemoryCategory[] = ['family','childhood','school','work','festivals','hobbies','places','other']
 
 export default function MemoryLibrary() {
-  const { patientId } = usePatient()
+  const { patientId, linkedPatientsLoading } = usePatient()
   const { t } = useLanguage()
 
   const [memories, setMemories] = useState<Memory[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Memory | null>(null)
@@ -32,24 +33,42 @@ export default function MemoryLibrary() {
   const [saving, setSaving] = useState(false)
 
   async function load() {
-    if (!patientId) return
-    const { data } = await supabase.from('memories').select('*').eq('patient_id', patientId).order('created_at', { ascending: false })
-    if (!data) return setLoading(false)
-    const enriched: Memory[] = await Promise.all(data.map(async (m) => {
-      let photoUrl: string | undefined
-      if (m.photo_path) {
-        const { data: u } = await supabase.storage.from('patient-photos').createSignedUrl(m.photo_path, 3600)
-        photoUrl = u?.signedUrl
-      }
-      return { id: m.id, patientId: m.patient_id, title: m.title, category: m.category as MemoryCategory,
-        people: m.people ?? [], year: m.year ?? undefined, description: m.description ?? undefined,
-        photoPath: m.photo_path ?? undefined, photoUrl, createdAt: m.created_at }
-    }))
-    setMemories(enriched)
-    setLoading(false)
+    if (!patientId) {
+      setMemories([])
+      setError(null)
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    setError(null)
+    try {
+      const { data, error: queryError } = await supabase
+        .from('memories')
+        .select('*')
+        .eq('patient_id', patientId)
+        .order('created_at', { ascending: false })
+      if (queryError) throw queryError
+      const enriched: Memory[] = await Promise.all((data ?? []).map(async (m) => {
+        let photoUrl: string | undefined
+        if (m.photo_path) {
+          const { data: u } = await supabase.storage.from('patient-photos').createSignedUrl(m.photo_path, 3600)
+          photoUrl = u?.signedUrl
+        }
+        return { id: m.id, patientId: m.patient_id, title: m.title, category: m.category as MemoryCategory,
+          people: m.people ?? [], year: m.year ?? undefined, description: m.description ?? undefined,
+          photoPath: m.photo_path ?? undefined, photoUrl, createdAt: m.created_at }
+      }))
+      setMemories(enriched)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : t('common.error'))
+    } finally {
+      setLoading(false)
+    }
   }
 
-  useEffect(() => { load() }, [patientId])
+  useEffect(() => {
+    if (!linkedPatientsLoading) load()
+  }, [patientId, linkedPatientsLoading])
 
   function openAdd() {
     setEditing(null)
@@ -91,12 +110,27 @@ export default function MemoryLibrary() {
   }
 
   const filtered = memories.filter((m) => m.title.toLowerCase().includes(search.toLowerCase()))
-  if (loading) return <Loading size="lg" fullScreen />
+  if (linkedPatientsLoading || loading) return <Loading size="lg" fullScreen />
+
+  if (!patientId) {
+    return (
+      <PageContainer>
+        <PageHeader title={t('library.title')} />
+        <EmptyState icon="📸" title={t('dashboard.selectPatientPrompt')} />
+      </PageContainer>
+    )
+  }
 
   return (
     <PageContainer>
       <PageHeader title={t('library.title')}
         action={<Button leftIcon={<Plus size={16} />} onClick={openAdd}>{t('library.addMemory')}</Button>} />
+      {error && (
+        <div className="mb-4 flex items-center justify-between gap-3 px-4 py-3 rounded-[var(--mn-radius)] bg-[var(--mn-error-bg)] text-[var(--mn-error)] text-sm">
+          <span>{error}</span>
+          <Button size="sm" variant="outline" onClick={load}>{t('common.retry')}</Button>
+        </div>
+      )}
       <Input placeholder={t('library.search')} value={search} onChange={(e) => setSearch(e.target.value)}
         leftAdornment={<Search size={16} />} className="mb-6" />
 

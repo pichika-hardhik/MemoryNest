@@ -23,7 +23,8 @@ export default function PatientLibrary() {
   const [selected, setSelected] = useState<Memory | null>(null)
 
   useEffect(() => {
-    if (!patientId) return
+    if (!patientId) { setLoading(false); return }
+    setLoading(true)
     supabase.from('memories').select('*').eq('patient_id', patientId).order('created_at', { ascending: false })
       .then(async ({ data }) => {
         if (!data) return setLoading(false)
@@ -69,10 +70,10 @@ export default function PatientLibrary() {
                   <span className="text-4xl">📸</span>
                 )}
               </div>
-              <div className="p-3">
-                <p className="font-medium text-sm text-[var(--mn-text)] truncate">{m.title}</p>
-                {m.year && <p className="text-xs text-[var(--mn-text-muted)]">{m.year}</p>}
-                <Badge className="mt-1.5">{t(`library.categories.${m.category}`)}</Badge>
+              <div className="p-4">
+                <p className="font-semibold text-base text-[var(--mn-text)] truncate">{m.title}</p>
+                {m.year && <p className="text-sm text-[var(--mn-text-muted)] mt-0.5">{m.year}</p>}
+                <Badge className="mt-2">{t(`library.categories.${m.category}`)}</Badge>
               </div>
             </button>
           ))}
@@ -86,11 +87,11 @@ export default function PatientLibrary() {
               <img src={selected.photoUrl} alt={selected.title}
                 className="w-full max-h-64 object-cover rounded-[var(--mn-radius-lg)]" />
             )}
-            {selected.year && <p className="text-sm text-[var(--mn-text-muted)]">📅 {selected.year}</p>}
+            {selected.year && <p className="text-base text-[var(--mn-text-muted)]">📅 {selected.year}</p>}
             {selected.people.length > 0 && (
-              <p className="text-sm text-[var(--mn-text)]">👥 {selected.people.join(', ')}</p>
+              <p className="text-base text-[var(--mn-text)]">👥 {selected.people.join(', ')}</p>
             )}
-            {selected.description && <p className="text-[var(--mn-text)]">{selected.description}</p>}
+            {selected.description && <p className="text-lg leading-relaxed text-[var(--mn-text)]">{selected.description}</p>}
           </div>
         )}
       </Modal>

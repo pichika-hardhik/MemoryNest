@@ -14,25 +14,44 @@ import { Loading } from '@/components/common/Loading'
 import type { CareContact, Language, Theme } from '@/types'
 
 export default function Settings() {
-  const { patientId } = usePatient()
+  const { patientId, linkedPatientsLoading } = usePatient()
   const { t, language, setLanguage } = useLanguage()
   const { theme, setTheme } = useTheme()
 
   const [contacts, setContacts] = useState<CareContact[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [editContact, setEditContact] = useState<CareContact | null>(null)
   const [form, setForm] = useState({ name: '', phone: '', contactType: 'primary' as 'primary'|'emergency' })
   const [saving, setSaving] = useState(false)
 
   async function loadContacts() {
-    if (!patientId) return
-    const { data } = await supabase.from('care_contacts').select('*').eq('patient_id', patientId)
-    if (data) setContacts(data.map((c) => ({ id: c.id, patientId: c.patient_id, contactType: c.contact_type as 'primary'|'emergency', name: c.name, phone: c.phone })))
-    setLoading(false)
+    if (!patientId) {
+      setContacts([])
+      setError(null)
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    setError(null)
+    try {
+      const { data, error: queryError } = await supabase
+        .from('care_contacts')
+        .select('*')
+        .eq('patient_id', patientId)
+      if (queryError) throw queryError
+      setContacts((data ?? []).map((c) => ({ id: c.id, patientId: c.patient_id, contactType: c.contact_type as 'primary'|'emergency', name: c.name, phone: c.phone })))
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : t('common.error'))
+    } finally {
+      setLoading(false)
+    }
   }
 
-  useEffect(() => { loadContacts() }, [patientId])
+  useEffect(() => {
+    if (!linkedPatientsLoading) loadContacts()
+  }, [patientId, linkedPatientsLoading])
 
   function openAdd() { setEditContact(null); setForm({ name: '', phone: '', contactType: 'primary' }); setModalOpen(true) }
   function openEdit(c: CareContact) { setEditContact(c); setForm({ name: c.name, phone: c.phone, contactType: c.contactType }); setModalOpen(true) }
@@ -49,8 +68,6 @@ export default function Settings() {
     await loadContacts(); setModalOpen(false); setSaving(false)
   }
 
-  if (loading) return <Loading size="lg" fullScreen />
-
   return (
     <PageContainer>
       <PageHeader title={t('settings.title')} />
@@ -58,11 +75,11 @@ export default function Settings() {
       {/* Language */}
       <Card className="mb-4">
         <h3 className="font-semibold text-[var(--mn-text)] mb-3">{t('settings.language')}</h3>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           {(['en','te','hi'] as Language[]).map((l) => (
             <button key={l} onClick={() => setLanguage(l)}
               className={['px-4 py-2 rounded-full text-sm font-medium border-2 transition-all',
-                language === l ? 'border-[var(--mn-accent)] bg-[var(--mn-accent)] text-white' : 'border-[var(--mn-border)] text-[var(--mn-text)] hover:border-[var(--mn-accent)]'
+                language === l ? 'border-[var(--mn-accent)] bg-[var(--mn-accent)] text-[var(--mn-text-on-accent)]' : 'border-[var(--mn-border)] bg-[var(--mn-bg)] text-[var(--mn-text)] hover:border-[var(--mn-accent)]'
               ].join(' ')}>
               {l === 'en' ? '🇬🇧 English' : l === 'te' ? '🇮🇳 తెలుగు' : '🇮🇳 हिन्दी'}
             </button>
@@ -73,11 +90,11 @@ export default function Settings() {
       {/* Theme */}
       <Card className="mb-4">
         <h3 className="font-semibold text-[var(--mn-text)] mb-3">{t('settings.theme')}</h3>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           {(['light','dark'] as Theme[]).map((th) => (
             <button key={th} onClick={() => setTheme(th)}
               className={['px-4 py-2 rounded-full text-sm font-medium border-2 transition-all',
-                theme === th ? 'border-[var(--mn-accent)] bg-[var(--mn-accent)] text-white' : 'border-[var(--mn-border)] text-[var(--mn-text)] hover:border-[var(--mn-accent)]'
+                theme === th ? 'border-[var(--mn-accent)] bg-[var(--mn-accent)] text-[var(--mn-text-on-accent)]' : 'border-[var(--mn-border)] bg-[var(--mn-bg)] text-[var(--mn-text)] hover:border-[var(--mn-accent)]'
               ].join(' ')}>
               {th === 'light' ? '☀️ ' + t('settings.light') : '🌙 ' + t('settings.dark')}
             </button>
@@ -89,9 +106,20 @@ export default function Settings() {
       <Card>
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-semibold text-[var(--mn-text)]">{t('settings.careContacts')}</h3>
-          <Button size="sm" leftIcon={<Plus size={14} />} onClick={openAdd}>{t('common.add')}</Button>
+          {patientId && (
+            <Button size="sm" leftIcon={<Plus size={14} />} onClick={openAdd}>{t('common.add')}</Button>
+          )}
         </div>
-        {contacts.length === 0 ? (
+        {linkedPatientsLoading || loading ? (
+          <Loading size="sm" className="py-4" />
+        ) : !patientId ? (
+          <p className="text-sm text-[var(--mn-text-muted)]">{t('dashboard.selectPatientPrompt')}</p>
+        ) : error ? (
+          <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-[var(--mn-radius)] bg-[var(--mn-error-bg)] text-[var(--mn-error)] text-sm">
+            <span>{error}</span>
+            <Button size="sm" variant="outline" onClick={loadContacts}>{t('common.retry')}</Button>
+          </div>
+        ) : contacts.length === 0 ? (
           <p className="text-sm text-[var(--mn-text-muted)]">{t('care.noContacts')}</p>
         ) : (
           <div className="space-y-3">

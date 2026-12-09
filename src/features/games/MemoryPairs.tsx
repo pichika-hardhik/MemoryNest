@@ -105,10 +105,10 @@ export default function MemoryPairs() {
                   'aspect-square rounded-[var(--mn-radius-lg)] text-3xl',
                   'flex items-center justify-center transition-all border-2',
                   card.matched
-                    ? 'bg-green-100 border-green-400 opacity-50'
+                    ? 'bg-[var(--mn-success-bg)] border-[var(--mn-success)] opacity-60'
                     : card.flipped
                       ? 'bg-[var(--mn-surface)] border-[var(--mn-accent)]'
-                      : 'bg-[var(--mn-accent)] border-transparent hover:opacity-80',
+                      : 'bg-[var(--mn-accent)] border-transparent hover:opacity-85',
                 ].join(' ')}>
                 {card.flipped || card.matched ? card.emoji : ''}
               </button>

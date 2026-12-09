@@ -1,33 +1,52 @@
 // @ts-nocheck
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts'
 import { supabase } from '@/lib/supabase'
 import { usePatient } from '@/contexts/PatientContext'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { PageContainer, PageHeader } from '@/components/layout/AppLayout'
+import { Button } from '@/components/common/Button'
 import { Card } from '@/components/common/Card'
+import { EmptyState } from '@/components/common/EmptyState'
 import { Loading } from '@/components/common/Loading'
 import { MOOD_EMOJI, MOOD_COLOR, accuracy } from '@/lib/utils'
 import type { MoodType } from '@/types'
 
-const GAME_COLORS = ['#F95C4B','#FDEBF3','#FBF9F2','#8B6F47','#5A9E5A']
-// Reserved for future use
-
 export default function Analytics() {
-  const { patientId } = usePatient()
+  const { patientId, linkedPatientsLoading } = usePatient()
   const { t } = useLanguage()
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [gameData, setGameData] = useState<{ name: string; accuracy: number }[]>([])
   const [moodData, setMoodData] = useState<{ mood: MoodType; count: number }[]>([])
   const [weekData, setWeekData] = useState<{ day: string; completed: number }[]>([])
 
-  useEffect(() => {
-    if (!patientId) return
-    Promise.all([
-      supabase.from('game_sessions').select('*').eq('patient_id', patientId),
-      supabase.from('moods').select('mood').eq('patient_id', patientId).order('created_at', { ascending: false }).limit(30),
-      supabase.from('routine_completions').select('completed_at').eq('patient_id', patientId).order('completed_at', { ascending: false }).limit(50),
-    ]).then(([{ data: games }, { data: moods }, { data: completions }]) => {
+  const load = useCallback(async () => {
+    if (!patientId) {
+      setGameData([])
+      setMoodData([])
+      setWeekData([])
+      setError(null)
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    setError(null)
+    try {
+      const [
+        { data: games, error: gamesErr },
+        { data: moods, error: moodsErr },
+        { data: completions, error: completionsErr },
+      ] = await Promise.all([
+        supabase.from('game_sessions').select('*').eq('patient_id', patientId),
+        supabase.from('moods').select('mood').eq('patient_id', patientId).order('created_at', { ascending: false }).limit(30),
+        supabase.from('routine_completions').select('completed_at').eq('patient_id', patientId).order('completed_at', { ascending: false }).limit(50),
+      ])
+
+      if (gamesErr) throw gamesErr
+      if (moodsErr) throw moodsErr
+      if (completionsErr) throw completionsErr
+
       // Game accuracy per type
       const byType: Record<string, { correct: number; total: number }> = {}
       games?.forEach((g) => {
@@ -47,18 +66,48 @@ export default function Analytics() {
       const counts: number[] = new Array(7).fill(0)
       completions?.forEach((c) => { const d = new Date(c.completed_at); counts[d.getDay()]++ })
       setWeekData(days.map((day, i) => ({ day, completed: counts[i] })))
-
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : t('common.error'))
+    } finally {
       setLoading(false)
-    })
-  }, [patientId])
+    }
+  }, [patientId, t])
 
-  if (loading) return <Loading size="lg" fullScreen />
+  useEffect(() => {
+    if (!linkedPatientsLoading) load()
+  }, [linkedPatientsLoading, load])
+
+  if (linkedPatientsLoading || loading) return <Loading size="lg" fullScreen />
+
+  if (!patientId) {
+    return (
+      <PageContainer>
+        <PageHeader title={t('analytics.title')} subtitle={t('analytics.note')} />
+        <EmptyState icon="📊" title={t('dashboard.selectPatientPrompt')} />
+      </PageContainer>
+    )
+  }
+
+  const hasAnyData =
+    gameData.length > 0 ||
+    moodData.length > 0 ||
+    weekData.some((d) => d.completed > 0)
 
   return (
     <PageContainer>
       <PageHeader title={t('analytics.title')} subtitle={t('analytics.note')} />
 
-      <div className="space-y-6">
+      {error && (
+        <div className="mb-4 flex items-center justify-between gap-3 px-4 py-3 rounded-[var(--mn-radius)] bg-[var(--mn-error-bg)] text-[var(--mn-error)] text-sm">
+          <span>{error}</span>
+          <Button size="sm" variant="outline" onClick={load}>{t('common.retry')}</Button>
+        </div>
+      )}
+
+      {!error && !hasAnyData ? (
+        <EmptyState icon="📊" title={t('dashboard.noActivity')} />
+      ) : (
+        <div className="space-y-6">
         {/* Weekly comparison */}
         <Card elevated>
           <h3 className="font-semibold text-[var(--mn-text)] mb-4">{t('analytics.weeklyComparison')}</h3>
@@ -103,7 +152,8 @@ export default function Analytics() {
             </ResponsiveContainer>
           </Card>
         )}
-      </div>
+        </div>
+      )}
     </PageContainer>
   )
 }

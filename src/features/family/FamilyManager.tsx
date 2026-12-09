@@ -15,11 +15,12 @@ import { storagePath, uniqueFilename } from '@/lib/utils'
 import type { FamilyMember } from '@/types'
 
 export default function FamilyManager() {
-  const { patientId } = usePatient()
+  const { patientId, linkedPatientsLoading } = usePatient()
   const { t } = useLanguage()
 
   const [members, setMembers] = useState<FamilyMember[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<FamilyMember | null>(null)
   const [deleting, setDeleting] = useState<FamilyMember | null>(null)
@@ -29,22 +30,39 @@ export default function FamilyManager() {
   const [saving, setSaving] = useState(false)
 
   async function load() {
-    if (!patientId) return
-    const { data } = await supabase.from('family_members').select('*').eq('patient_id', patientId)
-    if (!data) return setLoading(false)
-    const enriched: FamilyMember[] = await Promise.all(data.map(async (m) => {
-      let photoUrl: string | undefined
-      if (m.photo_path) {
-        const { data: u } = await supabase.storage.from('patient-photos').createSignedUrl(m.photo_path, 3600)
-        photoUrl = u?.signedUrl
-      }
-      return { id: m.id, patientId: m.patient_id, name: m.name, relationship: m.relationship, photoPath: m.photo_path ?? undefined, photoUrl }
-    }))
-    setMembers(enriched)
-    setLoading(false)
+    if (!patientId) {
+      setMembers([])
+      setError(null)
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    setError(null)
+    try {
+      const { data, error: queryError } = await supabase
+        .from('family_members')
+        .select('*')
+        .eq('patient_id', patientId)
+      if (queryError) throw queryError
+      const enriched: FamilyMember[] = await Promise.all((data ?? []).map(async (m) => {
+        let photoUrl: string | undefined
+        if (m.photo_path) {
+          const { data: u } = await supabase.storage.from('patient-photos').createSignedUrl(m.photo_path, 3600)
+          photoUrl = u?.signedUrl
+        }
+        return { id: m.id, patientId: m.patient_id, name: m.name, relationship: m.relationship, photoPath: m.photo_path ?? undefined, photoUrl }
+      }))
+      setMembers(enriched)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : t('common.error'))
+    } finally {
+      setLoading(false)
+    }
   }
 
-  useEffect(() => { load() }, [patientId])
+  useEffect(() => {
+    if (!linkedPatientsLoading) load()
+  }, [patientId, linkedPatientsLoading])
 
   function openAdd() { setEditing(null); setName(''); setRelationship(''); setPhotoFile(null); setModalOpen(true) }
   function openEdit(m: FamilyMember) { setEditing(m); setName(m.name); setRelationship(m.relationship); setPhotoFile(null); setModalOpen(true) }
@@ -71,12 +89,28 @@ export default function FamilyManager() {
     await load(); setDeleting(null)
   }
 
-  if (loading) return <Loading size="lg" fullScreen />
+  if (linkedPatientsLoading || loading) return <Loading size="lg" fullScreen />
+
+  if (!patientId) {
+    return (
+      <PageContainer>
+        <PageHeader title={t('family.title')} />
+        <EmptyState icon="👨‍👩‍👧" title={t('dashboard.selectPatientPrompt')} />
+      </PageContainer>
+    )
+  }
 
   return (
     <PageContainer>
       <PageHeader title={t('family.title')}
         action={<Button leftIcon={<Plus size={16} />} onClick={openAdd}>{t('family.addMember')}</Button>} />
+
+      {error && (
+        <div className="mb-4 flex items-center justify-between gap-3 px-4 py-3 rounded-[var(--mn-radius)] bg-[var(--mn-error-bg)] text-[var(--mn-error)] text-sm">
+          <span>{error}</span>
+          <Button size="sm" variant="outline" onClick={load}>{t('common.retry')}</Button>
+        </div>
+      )}
 
       {members.length === 0 ? (
         <EmptyState icon="👨‍👩‍👧" title={t('family.noMembers')}

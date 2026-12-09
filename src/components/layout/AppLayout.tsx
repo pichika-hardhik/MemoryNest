@@ -2,33 +2,37 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 interface AppLayoutProps {
-  sidebar: ReactNode
-  bottomNav: ReactNode
+  sidebar?: ReactNode
+  topBar?: ReactNode
+  bottomNav?: ReactNode
   children: ReactNode
-  /** If true, renders the coral patient-view banner on mobile */
-  showPatientBanner?: boolean
+  className?: string
 }
 
 /**
  * Shared shell for both Patient and Caregiver experiences.
- * - Desktop: sidebar on the left, main content fills remaining space
- * - Mobile: full-width content, bottom nav pinned to bottom
+ * - Caregiver: sidebar on desktop, bottom nav on mobile
+ * - Patient: top bar (no sidebar) on desktop & mobile, bottom nav on mobile
  */
-export function AppLayout({ sidebar, bottomNav, children, showPatientBanner }: AppLayoutProps) {
+export function AppLayout({ sidebar, topBar, bottomNav, children, className }: AppLayoutProps) {
   return (
-    <div className="flex min-h-dvh bg-[var(--mn-bg)]">
+    <div className={cn('flex min-h-dvh bg-[var(--mn-bg)]', className)}>
       {sidebar}
 
-      <main
-        className={cn(
-          'flex-1 min-w-0',
-          'pb-[var(--mn-bottomnav-h)] md:pb-0',
-        )}
-      >
-        {children}
-      </main>
+      <div className="flex flex-1 flex-col min-w-0">
+        {topBar}
 
-      <div className="md:hidden">{bottomNav}</div>
+        <main
+          className={cn(
+            'flex-1 min-w-0',
+            bottomNav && 'pb-[var(--mn-bottomnav-h)] md:pb-6',
+          )}
+        >
+          {children}
+        </main>
+      </div>
+
+      {bottomNav && <div className="md:hidden">{bottomNav}</div>}
     </div>
   )
 }

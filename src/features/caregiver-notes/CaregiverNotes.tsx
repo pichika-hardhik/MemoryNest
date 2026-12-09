@@ -19,24 +19,44 @@ const CATEGORIES: CareNoteCategory[] = ['engagement','response_to_activities','m
 
 export default function CaregiverNotes() {
   const { user } = useAuth()
-  const { patientId } = usePatient()
+  const { patientId, linkedPatientsLoading } = usePatient()
   const { t } = useLanguage()
 
   const [notes, setNotes] = useState<CaregiverNote[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [category, setCategory] = useState<CareNoteCategory>('engagement')
   const [observation, setObservation] = useState('')
   const [saving, setSaving] = useState(false)
 
   async function load() {
-    if (!patientId) return
-    const { data } = await supabase.from('caregiver_notes').select('*').eq('patient_id', patientId).order('created_at', { ascending: false })
-    if (data) setNotes(data.map((n) => ({ id: n.id, patientId: n.patient_id, caregiverId: n.caregiver_id, category: n.category as CareNoteCategory, observation: n.observation, createdAt: n.created_at })))
-    setLoading(false)
+    if (!patientId) {
+      setNotes([])
+      setError(null)
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    setError(null)
+    try {
+      const { data, error: queryError } = await supabase
+        .from('caregiver_notes')
+        .select('*')
+        .eq('patient_id', patientId)
+        .order('created_at', { ascending: false })
+      if (queryError) throw queryError
+      setNotes((data ?? []).map((n) => ({ id: n.id, patientId: n.patient_id, caregiverId: n.caregiver_id, category: n.category as CareNoteCategory, observation: n.observation, createdAt: n.created_at })))
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : t('common.error'))
+    } finally {
+      setLoading(false)
+    }
   }
 
-  useEffect(() => { load() }, [patientId])
+  useEffect(() => {
+    if (!linkedPatientsLoading) load()
+  }, [patientId, linkedPatientsLoading])
 
   async function save(e: React.FormEvent) {
     e.preventDefault()
@@ -46,12 +66,28 @@ export default function CaregiverNotes() {
     await load(); setModalOpen(false); setObservation(''); setSaving(false)
   }
 
-  if (loading) return <Loading size="lg" fullScreen />
+  if (linkedPatientsLoading || loading) return <Loading size="lg" fullScreen />
+
+  if (!patientId) {
+    return (
+      <PageContainer>
+        <PageHeader title={t('notes.title')} />
+        <EmptyState icon="📝" title={t('dashboard.selectPatientPrompt')} />
+      </PageContainer>
+    )
+  }
 
   return (
     <PageContainer>
       <PageHeader title={t('notes.title')}
         action={<Button leftIcon={<Plus size={16} />} onClick={() => setModalOpen(true)}>{t('notes.addNote')}</Button>} />
+
+      {error && (
+        <div className="mb-4 flex items-center justify-between gap-3 px-4 py-3 rounded-[var(--mn-radius)] bg-[var(--mn-error-bg)] text-[var(--mn-error)] text-sm">
+          <span>{error}</span>
+          <Button size="sm" variant="outline" onClick={load}>{t('common.retry')}</Button>
+        </div>
+      )}
 
       {notes.length === 0 ? (
         <EmptyState icon="📝" title={t('notes.noNotes')}

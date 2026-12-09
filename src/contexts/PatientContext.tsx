@@ -35,87 +35,82 @@ export function PatientProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
 
   const [linkedPatients, setLinkedPatients] = useState<Patient[]>([])
-  const [linkedPatientsLoading, setLinkedPatientsLoading] = useState(false)
+  const [loadedForUserId, setLoadedForUserId] = useState<string | null>(null)
+  const [loadingPatients, setLoadingPatients] = useState(false)
   const [viewingId, setViewingId] = useState<string | null>(null)
-  const [viewingPatient, setViewingPatient] = useState<Patient | null>(null)
+
+  const linkedPatientsLoading = Boolean(user) && (loadingPatients || loadedForUserId !== user?.id)
 
   // ── Load the caregiver's authorized patient list ─────────────────────────
   const loadLinkedPatients = useCallback(async () => {
     if (!user) return
-    setLinkedPatientsLoading(true)
-    const { data } = await supabase
+    setLoadingPatients(true)
+    const { data, error } = await supabase
       .from('caregiver_patient_relationships')
       .select('patient_id, patients(*)')
       .eq('caregiver_id', user.id)
 
-    if (data) {
-      setLinkedPatients(
-        data
-          .filter((row) => row.patients)
-          .map((row) => {
-            const p = row.patients as any
-            return {
-              id: p.id,
-              name: p.name,
-              age: p.age,
-              notes: p.notes ?? undefined,
-              favouriteFood: p.favourite_food ?? undefined,
-              favouriteSong: p.favourite_song ?? undefined,
-              favouriteHobby: p.favourite_hobby ?? undefined,
-              favouritePlace: p.favourite_place ?? undefined,
-              createdAt: p.created_at,
-            } as Patient
-          }),
-      )
+    if (error) {
+      console.error('[PatientContext] loadLinkedPatients error:', error.message)
+      setLinkedPatients([])
+      setViewingId(null)
+      setLoadedForUserId(user.id)
+      setLoadingPatients(false)
+      return
     }
-    setLinkedPatientsLoading(false)
+
+    const patientsList: Patient[] = (data ?? [])
+      .filter((row) => row.patients)
+      .map((row) => {
+        const p = row.patients as any
+        return {
+          id: p.id,
+          name: p.name,
+          age: p.age,
+          notes: p.notes ?? undefined,
+          favouriteFood: p.favourite_food ?? undefined,
+          favouriteSong: p.favourite_song ?? undefined,
+          favouriteHobby: p.favourite_hobby ?? undefined,
+          favouritePlace: p.favourite_place ?? undefined,
+          createdAt: p.created_at,
+        } as Patient
+      })
+
+    setLinkedPatients(patientsList)
+
+    // Restore or auto-select an authorized patient
+    const stored = sessionStorage.getItem('mn-viewing-patient-id')
+    const isStoredAuthorized = stored ? patientsList.some((p) => p.id === stored) : false
+
+    if (isStoredAuthorized && stored) {
+      setViewingId(stored)
+    } else if (patientsList.length > 0) {
+      const firstId = patientsList[0].id
+      sessionStorage.setItem('mn-viewing-patient-id', firstId)
+      setViewingId(firstId)
+    } else {
+      sessionStorage.removeItem('mn-viewing-patient-id')
+      setViewingId(null)
+    }
+
+    setLoadedForUserId(user.id)
+    setLoadingPatients(false)
   }, [user])
 
   useEffect(() => {
-    if (user) loadLinkedPatients()
-    else {
+    if (user) {
+      loadLinkedPatients()
+    } else {
+      sessionStorage.removeItem('mn-viewing-patient-id')
       setLinkedPatients([])
       setViewingId(null)
-      setViewingPatient(null)
+      setLoadedForUserId(null)
+      setLoadingPatients(false)
     }
   }, [user, loadLinkedPatients])
 
-  // ── Restore selected patient from sessionStorage on mount ─────────────────
-  useEffect(() => {
-    if (!user) return
-    const stored = sessionStorage.getItem('mn-viewing-patient-id')
-    if (stored) setViewingId(stored)
-  }, [user])
-
-  // ── Fetch full patient when viewingId changes ─────────────────────────────
-  const fetchViewingPatient = useCallback(async (id: string) => {
-    const { data, error } = await supabase
-      .from('patients')
-      .select('*')
-      .eq('id', id)
-      .single()
-    if (!error && data) {
-      setViewingPatient({
-        id: data.id,
-        name: data.name,
-        age: data.age,
-        notes: data.notes ?? undefined,
-        favouriteFood: data.favourite_food ?? undefined,
-        favouriteSong: data.favourite_song ?? undefined,
-        favouriteHobby: data.favourite_hobby ?? undefined,
-        favouritePlace: data.favourite_place ?? undefined,
-        createdAt: data.created_at,
-      })
-    }
-  }, [])
-
-  useEffect(() => {
-    if (viewingId) {
-      fetchViewingPatient(viewingId)
-    } else {
-      setViewingPatient(null)
-    }
-  }, [viewingId, fetchViewingPatient])
+  // Derive viewingPatient from the authorized linkedPatients list
+  const viewingPatient = linkedPatients.find((p) => p.id === viewingId) ?? null
 
   // ── selectPatient: validates authorization before switching ───────────────
   const selectPatient = useCallback((id: string | null) => {
@@ -134,11 +129,10 @@ export function PatientProvider({ children }: { children: ReactNode }) {
     setViewingId(id)
   }, [linkedPatients])
 
-  // ── refresh: re-fetches the current viewing patient ──────────────────────
+  // ── refresh: re-fetches the authorized patients list ──────────────────────
   const refresh = useCallback(async () => {
     await loadLinkedPatients()
-    if (viewingId) await fetchViewingPatient(viewingId)
-  }, [viewingId, loadLinkedPatients, fetchViewingPatient])
+  }, [loadLinkedPatients])
 
   // ── Back-compat shims ─────────────────────────────────────────────────────
   const setPatientId = useCallback((id: string | null) => selectPatient(id), [selectPatient])

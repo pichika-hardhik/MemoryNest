@@ -49,9 +49,10 @@ export default function OnboardingPage() {
         throw new Error(`Failed to link caregiver: ${relError.message} (${relError.code})`)
       }
 
-      // 3. Reload linked patients, then redirect to caregiver dashboard
+      // 3. Select the newly created patient, reload linked patients, then open patient dashboard
+      sessionStorage.setItem('mn-viewing-patient-id', patientData.id)
       await refresh()
-      navigate('/caregiver/dashboard', { replace: true })
+      navigate('/patient/home', { replace: true })
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t('common.error'))
     } finally {

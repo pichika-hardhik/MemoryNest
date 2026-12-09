@@ -134,20 +134,20 @@ export default function FamilyMatch() {
             {choices.map((m) => (
               <button key={m.id} onClick={() => answer(m)} disabled={answered !== null}
                 className={[
-                  'py-4 px-3 rounded-[var(--mn-radius-lg)] border-2 text-sm font-medium transition-all',
+                  'py-4 px-4 min-h-[64px] rounded-[var(--mn-radius-lg)] border-2 text-base font-semibold transition-all',
                   answered !== null && m.id === current.id
-                    ? 'border-green-500 bg-green-50 text-green-700'
+                    ? 'border-[var(--mn-success)] bg-[var(--mn-success-bg)] text-[var(--mn-success)]'
                     : answered === false && m.id !== current.id
-                      ? 'border-red-300 bg-red-50 text-red-600 opacity-60'
+                      ? 'border-[var(--mn-error)] bg-[var(--mn-error-bg)] text-[var(--mn-error)] opacity-65'
                       : 'border-[var(--mn-border)] bg-[var(--mn-surface)] text-[var(--mn-text)] hover:border-[var(--mn-accent)]',
                 ].join(' ')}>
                 <div>{m.name}</div>
-                <div className="text-xs opacity-70">{m.relationship}</div>
+                <div className="text-sm opacity-75">{m.relationship}</div>
               </button>
             ))}
           </div>
           {answered !== null && (
-            <p className={`text-center font-semibold ${answered ? 'text-green-600' : 'text-red-500'}`}>
+            <p className={`text-center text-lg font-semibold ${answered ? 'text-[var(--mn-success)]' : 'text-[var(--mn-error)]'}`}>
               {answered ? t('games.correct') : t('games.incorrect')}
             </p>
           )}

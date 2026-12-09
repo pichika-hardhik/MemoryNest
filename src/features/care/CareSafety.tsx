@@ -16,7 +16,8 @@ export default function CareSafety() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!patientId) return
+    if (!patientId) { setLoading(false); return }
+    setLoading(true)
     supabase.from('care_contacts').select('*').eq('patient_id', patientId)
       .then(({ data }) => {
         if (data) setContacts(data.map((c) => ({ id: c.id, patientId: c.patient_id, contactType: c.contact_type as 'primary'|'emergency', name: c.name, phone: c.phone })))
@@ -33,42 +34,42 @@ export default function CareSafety() {
     <PageContainer>
       <PageHeader title={t('care.title')} />
 
-      <div className="mb-4 p-4 rounded-[var(--mn-radius-lg)] bg-[var(--mn-warning-bg)] border border-[var(--mn-warning)] flex gap-3">
-        <AlertCircle size={20} className="text-[var(--mn-warning)] flex-shrink-0 mt-0.5" />
-        <p className="text-sm text-[var(--mn-text)]">{t('care.guidance')}</p>
+      <div className="mb-5 p-5 rounded-[var(--mn-radius-lg)] bg-[var(--mn-warning-bg)] border border-[var(--mn-warning)] flex gap-3">
+        <AlertCircle size={22} className="text-[var(--mn-warning)] flex-shrink-0 mt-0.5" />
+        <p className="text-base text-[var(--mn-text)] leading-relaxed">{t('care.guidance')}</p>
       </div>
 
       {!primary && !emergency ? (
-        <p className="text-[var(--mn-text-muted)] text-sm">{t('care.noContacts')}</p>
+        <p className="text-[var(--mn-text-muted)] text-base">{t('care.noContacts')}</p>
       ) : (
         <div className="space-y-4">
           {primary && (
-            <Card elevated>
-              <p className="text-xs font-semibold text-[var(--mn-text-muted)] uppercase tracking-wide mb-3">{t('care.primaryCarer')}</p>
+            <Card elevated className="p-6">
+              <p className="text-sm font-semibold text-[var(--mn-text-muted)] uppercase tracking-wide mb-3">{t('care.primaryCarer')}</p>
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="font-semibold text-lg text-[var(--mn-text)]">{primary.name}</p>
-                  <p className="text-[var(--mn-text-muted)]">{primary.phone}</p>
+                  <p className="font-semibold text-xl text-[var(--mn-text)]">{primary.name}</p>
+                  <p className="text-base text-[var(--mn-text-muted)] mt-0.5">{primary.phone}</p>
                 </div>
                 <a href={`tel:${primary.phone}`}
-                  className="flex items-center gap-2 px-5 py-3 rounded-full bg-[var(--mn-accent)] text-white font-medium text-sm hover:bg-[var(--mn-accent-hover)] transition-colors">
-                  <Phone size={16} /> {t('care.call')}
+                  className="flex items-center gap-2 px-6 py-3.5 min-h-[52px] rounded-full bg-[var(--mn-accent)] text-[var(--mn-text-on-accent)] font-semibold text-base hover:bg-[var(--mn-accent-hover)] transition-colors">
+                  <Phone size={18} /> {t('care.call')}
                 </a>
               </div>
             </Card>
           )}
 
           {emergency && (
-            <Card elevated surface="accent">
-              <p className="text-xs font-semibold uppercase tracking-wide mb-3 opacity-80">{t('care.emergency')}</p>
+            <Card elevated surface="accent" className="p-6">
+              <p className="text-sm font-semibold uppercase tracking-wide mb-3 opacity-90">{t('care.emergency')}</p>
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="font-semibold text-lg">{emergency.name}</p>
-                  <p className="opacity-80">{emergency.phone}</p>
+                  <p className="font-semibold text-xl">{emergency.name}</p>
+                  <p className="text-base opacity-90 mt-0.5">{emergency.phone}</p>
                 </div>
                 <a href={`tel:${emergency.phone}`}
-                  className="flex items-center gap-2 px-5 py-3 rounded-full bg-white text-[var(--mn-accent)] font-medium text-sm hover:opacity-90 transition-opacity">
-                  <Phone size={16} /> {t('care.call')}
+                  className="flex items-center gap-2 px-6 py-3.5 min-h-[52px] rounded-full bg-[var(--mn-bg)] text-[var(--mn-accent)] font-semibold text-base hover:opacity-90 transition-opacity">
+                  <Phone size={18} /> {t('care.call')}
                 </a>
               </div>
             </Card>

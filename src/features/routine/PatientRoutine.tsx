@@ -20,7 +20,8 @@ export default function PatientRoutine() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!patientId) return
+    if (!patientId) { setLoading(false); return }
+    setLoading(true)
     Promise.all([
       supabase.from('routines').select('*').eq('patient_id', patientId).order('time'),
       supabase.from('routine_completions').select('routine_id')
@@ -50,20 +51,21 @@ export default function PatientRoutine() {
           {routines.map((r) => {
             const done = completed.has(r.id)
             return (
-              <Card key={r.id} className={done ? 'opacity-60' : ''}>
+              <Card key={r.id} className={done ? 'opacity-65' : ''}>
                 <div className="flex items-center gap-4">
                   <button onClick={() => markDone(r.id)} disabled={done}
-                    className="text-[var(--mn-accent)] flex-shrink-0">
-                    {done ? <CheckCircle2 size={28} /> : <Circle size={28} />}
+                    aria-label={done ? t('routine.done') : t('routine.markDone')}
+                    className="text-[var(--mn-accent)] flex-shrink-0 min-w-[48px] min-h-[48px] flex items-center justify-center rounded-full hover:bg-[var(--mn-surface-alt)] transition-colors">
+                    {done ? <CheckCircle2 size={32} /> : <Circle size={32} />}
                   </button>
                   <div className="flex-1">
-                    <p className={`font-medium ${done ? 'line-through text-[var(--mn-text-muted)]' : 'text-[var(--mn-text)]'}`}>
+                    <p className={`text-lg font-semibold ${done ? 'line-through text-[var(--mn-text-muted)]' : 'text-[var(--mn-text)]'}`}>
                       {r.title}
                     </p>
-                    <p className="text-sm text-[var(--mn-text-muted)]">{formatTimeString(r.time)}</p>
+                    <p className="text-base text-[var(--mn-text-muted)]">{formatTimeString(r.time)}</p>
                   </div>
                   {done && (
-                    <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full font-medium">
+                    <span className="text-sm bg-[var(--mn-success-bg)] text-[var(--mn-success)] px-3 py-1.5 rounded-full font-semibold">
                       {t('routine.done')}
                     </span>
                   )}
@@ -71,7 +73,7 @@ export default function PatientRoutine() {
               </Card>
             )
           })}
-          <p className="text-center text-sm text-[var(--mn-text-muted)] pt-2">
+          <p className="text-center text-base font-medium text-[var(--mn-text-muted)] pt-3">
             {completed.size} / {routines.length} completed today
           </p>
         </div>

@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom'
 import { PageLoader } from '@/components/common/Loading'
 import { AppLayout } from '@/components/layout/AppLayout'
-import { PatientSidebar, PatientBottomNav } from '@/components/layout/PatientNav'
+import { PatientTopBar, PatientBottomNav } from '@/components/layout/PatientNav'
 import { CaregiverSidebar, CaregiverBottomNav } from '@/components/layout/CaregiverNav'
 import { useAuth } from '@/contexts/AuthContext'
 import { usePatient } from '@/contexts/PatientContext'
@@ -68,10 +68,12 @@ function RequireCaregiver({ children }: { children: React.ReactNode }) {
  */
 function RequireViewingPatient({ children }: { children: React.ReactNode }) {
   const { user, loading: authLoading } = useAuth()
-  const { viewingPatient, linkedPatientsLoading } = usePatient()
+  const { linkedPatients, viewingPatient, linkedPatientsLoading } = usePatient()
 
   if (authLoading || linkedPatientsLoading) return <PageLoader />
   if (!user) return <Navigate to="/login" replace />
+  if (user.role === 'patient') return <Navigate to="/login" replace />
+  if (linkedPatients.length === 0) return <Navigate to="/onboarding" replace />
   if (!viewingPatient) return <Navigate to="/caregiver/dashboard" replace />
   return <>{children}</>
 }
@@ -82,8 +84,9 @@ function PatientLayout() {
   return (
     <RequireViewingPatient>
       <AppLayout
-        sidebar={<PatientSidebar />}
+        topBar={<PatientTopBar />}
         bottomNav={<PatientBottomNav />}
+        className="patient-view"
       >
         <Suspense fallback={<PageLoader />}>
           <Outlet />
@@ -116,11 +119,12 @@ function RootRedirect() {
 
   if (loading || linkedPatientsLoading) return <PageLoader />
   if (!user) return <Navigate to="/login" replace />
+  if (user.role === 'patient') return <Navigate to="/login" replace />
 
   // First-time caregiver with no patients yet → onboarding
   if (linkedPatients.length === 0) return <Navigate to="/onboarding" replace />
 
-  return <Navigate to="/caregiver/dashboard" replace />
+  return <Navigate to="/patient/home" replace />
 }
 
 // ── Router definition ─────────────────────────

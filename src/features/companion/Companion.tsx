@@ -54,21 +54,21 @@ export default function Companion() {
   }
 
   return (
-    <PageContainer className="flex flex-col h-[calc(100dvh-var(--mn-bottomnav-h)-64px)] md:h-[calc(100dvh-64px)]">
+    <PageContainer className="flex flex-col h-[calc(100dvh-var(--mn-bottomnav-h)-88px)] md:h-[calc(100dvh-140px)] max-w-4xl">
       <PageHeader title={t('companion.title')} subtitle={t('companion.subtitle')} />
 
       <div className="flex-1 overflow-y-auto space-y-4 pb-4">
         {messages.map((m, i) => (
           <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             {m.role === 'assistant' && (
-              <div className="w-9 h-9 rounded-full bg-[var(--mn-accent)] flex items-center justify-center text-white text-lg flex-shrink-0 mr-2 mt-1">
+              <div className="w-10 h-10 rounded-full bg-[var(--mn-accent)] flex items-center justify-center text-white text-xl flex-shrink-0 mr-2.5 mt-1">
                 🪺
               </div>
             )}
             <div className={[
-              'max-w-[75%] px-4 py-3 rounded-[var(--mn-radius-lg)] text-sm leading-relaxed',
+              'max-w-[78%] px-5 py-3.5 rounded-[var(--mn-radius-lg)] text-base leading-relaxed',
               m.role === 'user'
-                ? 'bg-[var(--mn-accent)] text-white rounded-br-sm'
+                ? 'bg-[var(--mn-accent)] text-[var(--mn-text-on-accent)] rounded-br-sm'
                 : 'bg-[var(--mn-surface)] text-[var(--mn-text)] border border-[var(--mn-border)] rounded-bl-sm',
             ].join(' ')}>
               {m.text}
@@ -78,15 +78,16 @@ export default function Companion() {
         <div ref={bottomRef} />
       </div>
 
-      <p className="text-xs text-[var(--mn-text-muted)] text-center mb-3">{t('companion.disclaimer')}</p>
+      <p className="text-sm text-[var(--mn-text-muted)] text-center mb-3">{t('companion.disclaimer')}</p>
 
-      <div className="flex gap-2">
+      <div className="flex gap-3">
         <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={handleKey}
           placeholder={t('companion.placeholder')}
-          className="flex-1 px-4 py-3 rounded-[var(--mn-radius-lg)] border border-[var(--mn-border)] bg-[var(--mn-bg)] text-[var(--mn-text)] focus:outline-none focus:ring-2 focus:ring-[var(--mn-accent)] text-base" />
+          className="flex-1 px-4 py-3.5 min-h-[52px] rounded-[var(--mn-radius-lg)] border border-[var(--mn-border)] bg-[var(--mn-surface)] text-[var(--mn-text)] focus:outline-none focus:ring-2 focus:ring-[var(--mn-accent)] text-lg" />
         <button onClick={send} disabled={!input.trim()}
-          className="w-12 h-12 rounded-[var(--mn-radius-lg)] bg-[var(--mn-accent)] text-white flex items-center justify-center hover:bg-[var(--mn-accent-hover)] disabled:opacity-40 transition-colors flex-shrink-0">
-          <Send size={18} />
+          aria-label={t('companion.send')}
+          className="w-14 h-14 rounded-[var(--mn-radius-lg)] bg-[var(--mn-accent)] text-[var(--mn-text-on-accent)] flex items-center justify-center hover:bg-[var(--mn-accent-hover)] disabled:opacity-40 transition-colors flex-shrink-0">
+          <Send size={22} />
         </button>
       </div>
     </PageContainer>

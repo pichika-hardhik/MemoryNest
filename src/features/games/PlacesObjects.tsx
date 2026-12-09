@@ -84,9 +84,9 @@ export default function PlacesObjects() {
             {q.options.map((opt) => (
               <button key={opt} onClick={() => answer(opt)} disabled={answered !== null}
                 className={[
-                  'py-4 rounded-[var(--mn-radius-lg)] border-2 font-medium transition-all text-sm',
-                  answered !== null && opt === q.answer ? 'border-green-500 bg-green-50 text-green-700'
-                    : answered !== null && opt === answered ? 'border-red-400 bg-red-50 text-red-600'
+                  'py-4 px-4 min-h-[60px] rounded-[var(--mn-radius-lg)] border-2 font-semibold transition-all text-base',
+                  answered !== null && opt === q.answer ? 'border-[var(--mn-success)] bg-[var(--mn-success-bg)] text-[var(--mn-success)]'
+                    : answered !== null && opt === answered ? 'border-[var(--mn-error)] bg-[var(--mn-error-bg)] text-[var(--mn-error)]'
                     : 'border-[var(--mn-border)] bg-[var(--mn-surface)] text-[var(--mn-text)] hover:border-[var(--mn-accent)]',
                 ].join(' ')}>
                 {opt}
